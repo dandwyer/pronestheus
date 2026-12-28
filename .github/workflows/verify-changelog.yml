@@ -23,6 +23,7 @@ jobs:
           # Crucial: fetch-depth 0 pulls the entire commit history
           # git-cliff requires this to parse past tags and structural commits
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Print commit logs for manual conventional commit auditing 
         run: git --no-pager log -2
