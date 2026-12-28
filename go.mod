@@ -1,6 +1,7 @@
 module github.com/dandwyer/pronestheus
 
 go 1.27.3
+toolchain go1.27.5
 
 require (
 	github.com/alecthomas/assert/v2 v2.11.0
