@@ -24,6 +24,9 @@ jobs:
           # git-cliff requires this to parse past tags and structural commits
           fetch-depth: 0
 
+      - name: Print commit logs for manual conventional commit auditing 
+        run: git --no-pager log -2
+
       - name: Generate a changelog
         id: git-cliff
         uses: orhun/git-cliff-action@v4
