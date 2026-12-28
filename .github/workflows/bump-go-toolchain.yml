@@ -1,0 +1,43 @@
+name: Bump Go Toolchain
+on:
+  schedule:
+    - cron: '0 14 * * *' # Runs daily at 14:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check-go-version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check latest stable Go version
+        id: go_check
+        run: |
+          LATEST=$(curl -fsSL "https://go.dev/dl/?mode=json" | jq -r '.[0].version')
+          CURRENT=$(grep -E '^toolchain ' go.mod | awk '{print $2}' || true)
+          echo "latest=$LATEST" >> "$GITHUB_OUTPUT"
+          echo "current=$CURRENT" >> "$GITHUB_OUTPUT"
+          if [ "$LATEST" != "$CURRENT" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Update go.mod toolchain and push
+        if: steps.go_check.outputs.changed == 'true'
+        run: |
+          LATEST="${{ steps.go_check.outputs.latest }}"
+          if grep -qE '^toolchain ' go.mod; then
+            sed -i "s/^toolchain .*/toolchain $LATEST/" go.mod
+          else
+            sed -i "/^go /a toolchain $LATEST" go.mod
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@github.com"
+          git add go.mod
+          git commit -m "fix(go): bump toolchain to $LATEST"
+          git push origin main
